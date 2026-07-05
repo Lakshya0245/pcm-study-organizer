@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCM Study Organizer</title>
+    <meta name="description" content="Organize your Physics, Chemistry & Mathematics study slides by chapter — upload screenshots, extract PDF pages, drag to reorder.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar">
+        <div class="sidebar-logo" onclick="Nav.showHome()">
+            <span class="logo-icon">📚</span>
+            <div class="logo-text">
+                <span class="logo-title">PCM Organizer</span>
+                <span class="logo-sub">Study Slide Manager</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section-label">Subjects</div>
+        <nav class="subject-nav">
+            <button class="subject-btn" id="btn-physics" data-subject="physics" onclick="Nav.showSubject('physics')">
+                <span class="subject-icon">⚛️</span>
+                <span class="subject-name">Physics</span>
+                <span class="subject-count" id="count-physics">0</span>
+            </button>
+            <button class="subject-btn" id="btn-chemistry" data-subject="chemistry" onclick="Nav.showSubject('chemistry')">
+                <span class="subject-icon">🧪</span>
+                <span class="subject-name">Chemistry</span>
+                <span class="subject-count" id="count-chemistry">0</span>
+            </button>
+            <button class="subject-btn" id="btn-math" data-subject="math" onclick="Nav.showSubject('math')">
+                <span class="subject-icon">📐</span>
+                <span class="subject-name">Mathematics</span>
+                <span class="subject-count" id="count-math">0</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="storage-info">
+                <div class="storage-top">
+                    <span class="storage-label">IndexedDB Storage</span>
+                    <span class="storage-text" id="storage-text">Calculating…</span>
+                </div>
+                <div class="storage-bar">
+                    <div class="storage-fill" id="storage-fill"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main id="main">
+
+        <!-- Breadcrumb -->
+        <nav id="breadcrumb" class="breadcrumb hidden" aria-label="Breadcrumb"></nav>
+
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view active">
+            <div class="home-hero">
+                <div class="hero-glow"></div>
+                <h1 class="hero-title">Your Study<br><span class="gradient-text">Command Center</span></h1>
+                <p class="hero-sub">Store, organize and review your best Physics, Chemistry &amp; Math questions — all in one place. Powered by IndexedDB for unlimited storage.</p>
+                <div class="subject-cards-grid">
+                    <div class="subject-hero-card physics" id="home-card-physics" onclick="Nav.showSubject('physics')" tabindex="0" role="button">
+                        <div class="card-glow"></div>
+                        <span class="card-icon">⚛️</span>
+                        <h2>Physics</h2>
+                        <span class="card-chapters" id="home-count-physics">0 chapters</span>
+                    </div>
+                    <div class="subject-hero-card chemistry" id="home-card-chemistry" onclick="Nav.showSubject('chemistry')" tabindex="0" role="button">
+                        <div class="card-glow"></div>
+                        <span class="card-icon">🧪</span>
+                        <h2>Chemistry</h2>
+                        <span class="card-chapters" id="home-count-chemistry">0 chapters</span>
+                    </div>
+                    <div class="subject-hero-card math" id="home-card-math" onclick="Nav.showSubject('math')" tabindex="0" role="button">
+                        <div class="card-glow"></div>
+                        <span class="card-icon">📐</span>
+                        <h2>Mathematics</h2>
+                        <span class="card-chapters" id="home-count-math">0 chapters</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBJECT VIEW -->
+        <div id="view-subject" class="view hidden">
+            <div class="view-header">
+                <div class="view-header-left">
+                    <h1 id="subject-title"></h1>
+                    <p id="subject-subtitle"></p>
+                </div>
+                <button class="btn-primary" id="btn-add-chapter" onclick="showAddChapterModal()">
+                    <span class="btn-icon">＋</span> Add Chapter
+                </button>
+            </div>
+            <div id="chapter-grid" class="chapter-grid"></div>
+            <div id="no-chapters" class="empty-state hidden">
+                <div class="empty-icon">📂</div>
+                <h3>No chapters yet</h3>
+                <p>Click <strong>Add Chapter</strong> to create your first chapter</p>
+            </div>
+        </div>
+
+        <!-- CHAPTER VIEW -->
+        <div id="view-chapter" class="view hidden">
+            <div class="view-header">
+                <div class="view-header-left">
+                    <h1 id="chapter-title"></h1>
+                    <p id="chapter-subtitle"></p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-upload" id="btn-upload" onclick="showUploadModal()">
+                        <span>⬆</span> Upload
+                    </button>
+                    <button class="btn-capture" id="btn-capture" onclick="captureScreen()">
+                        <span>📷</span> Snap Screen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs" role="tablist">
+                <button class="tab active" id="tab-questions" role="tab" aria-selected="true" onclick="switchTab('questions')">
+                    ❓ Questions
+                    <span class="tab-count" id="tab-count-questions">0</span>
+                </button>
+                <button class="tab" id="tab-solutions" role="tab" aria-selected="false" onclick="switchTab('solutions')">
+                    ✅ Solutions
+                    <span class="tab-count" id="tab-count-solutions">0</span>
+                </button>
+            </div>
+
+            <!-- Slides -->
+            <div id="slide-grid" class="slide-grid" role="list"></div>
+            <div id="no-slides" class="empty-state hidden">
+                <div class="empty-icon">🖼️</div>
+                <h3>No slides here yet</h3>
+                <p>Upload image screenshots or extract pages from a PDF</p>
+                <button class="btn-primary" style="margin-top:8px" onclick="showUploadModal()">Upload Now</button>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+
+    <!-- Add Chapter -->
+    <div id="modal-add-chapter" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-add-chapter-title">
+        <div class="modal-header">
+            <h2 id="modal-add-chapter-title">Add Chapter</h2>
+            <button class="modal-close" onclick="closeAllModals()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+            <label class="form-label" for="chapter-name-input">Chapter Name</label>
+            <input type="text" id="chapter-name-input" class="form-input" placeholder="e.g. Kinematics, Thermodynamics…" maxlength="80"
+                   onkeydown="if(event.key==='Enter') addChapter()">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-ghost" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-primary" onclick="addChapter()">Add Chapter</button>
+        </div>
+    </div>
+
+    <!-- Rename Chapter -->
+    <div id="modal-rename-chapter" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-rename-title">
+        <div class="modal-header">
+            <h2 id="modal-rename-title">Rename Chapter</h2>
+            <button class="modal-close" onclick="closeAllModals()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+            <label class="form-label" for="rename-input">New Name</label>
+            <input type="text" id="rename-input" class="form-input" placeholder="Chapter name…" maxlength="80"
+                   onkeydown="if(event.key==='Enter') renameChapter()">
+            <input type="hidden" id="rename-chapter-id">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-ghost" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-primary" onclick="renameChapter()">Save</button>
+        </div>
+    </div>
+
+    <!-- Upload Slides -->
+    <div id="modal-upload" class="modal modal-wide hidden" role="dialog" aria-modal="true" aria-labelledby="modal-upload-title">
+        <div class="modal-header">
+            <h2 id="modal-upload-title">Upload Slides</h2>
+            <button class="modal-close" onclick="closeAllModals()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+            <div>
+                <label class="form-label">Adding to</label>
+                <div class="type-toggle">
+                    <button class="type-btn active" id="upload-type-questions" onclick="setUploadType('questions')">❓ Questions</button>
+                    <button class="type-btn" id="upload-type-solutions" onclick="setUploadType('solutions')">✅ Solutions</button>
+                </div>
+            </div>
+
+            <div class="upload-methods">
+                <div class="upload-method">
+                    <h3>🖼️ Upload Images</h3>
+                    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" role="button" tabindex="0">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">🖼️</span>
+                            <p>Click or drag &amp; drop images here</p>
+                            <span class="drop-sub">PNG · JPG · WEBP · multiple files OK</span>
+                        </div>
+                        <input type="file" id="file-input" accept="image/*" multiple hidden onchange="handleImageFiles(this.files)">
+                    </div>
+                </div>
+
+                <div class="upload-divider"><span>or</span></div>
+
+                <div class="upload-method">
+                    <h3>📄 Extract from PDF</h3>
+                    <div class="drop-zone" id="pdf-drop-zone" onclick="document.getElementById('pdf-input').click()" role="button" tabindex="0">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">📄</span>
+                            <p>Click or drag &amp; drop a PDF</p>
+                            <span class="drop-sub">Choose specific pages to import as slides</span>
+                        </div>
+                        <input type="file" id="pdf-input" accept=".pdf,application/pdf" hidden onchange="handlePDFFile(this.files[0])">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Page Picker -->
+    <div id="modal-pdf-picker" class="modal modal-fullish hidden" role="dialog" aria-modal="true" aria-labelledby="modal-pdf-title">
+        <div class="modal-header">
+            <h2 id="modal-pdf-title">Select Pages to Import</h2>
+            <div class="header-actions">
+                <button class="btn-ghost btn-sm" onclick="selectAllPages()">Select All</button>
+                <button class="btn-ghost btn-sm" onclick="clearPageSelection()">Clear</button>
+                <button class="btn-primary btn-sm" id="import-pages-btn" onclick="importSelectedPages()">Import Selected</button>
+                <button class="modal-close" onclick="closeAllModals()" aria-label="Close">✕</button>
+            </div>
+        </div>
+        <div class="pdf-picker-info">
+            <span id="pdf-page-count-label">Loading…</span>
+            <span id="pdf-selected-count" class="pdf-selected-badge">0 selected</span>
+        </div>
+        <div id="pdf-pages-grid" class="pdf-pages-grid"></div>
+    </div>
+
+    <!-- Delete Confirm -->
+    <div id="modal-delete-confirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
+        <div class="modal-header">
+            <h2 id="modal-delete-title">Confirm Delete</h2>
+            <button class="modal-close" onclick="closeAllModals()" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+            <p id="delete-confirm-message" style="color:var(--text-secondary);font-size:14px;line-height:1.6"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-ghost" onclick="closeAllModals()">Cancel</button>
+            <button class="btn-danger" id="delete-confirm-btn">Delete</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================== LIGHTBOX ==================== -->
+<div id="lightbox" class="lightbox hidden" onclick="handleLightboxClick(event)" role="dialog" aria-modal="true" aria-label="Slide viewer">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close lightbox">✕</button>
+    <button class="lightbox-nav prev hidden" id="lb-prev" onclick="lightboxNav(-1)" aria-label="Previous slide">‹</button>
+    <button class="lightbox-nav next hidden" id="lb-next" onclick="lightboxNav(1)" aria-label="Next slide">›</button>
+    <div class="lightbox-content">
+        <img id="lightbox-img" src="" alt="Slide preview">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loading-text">Loading…</p>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
